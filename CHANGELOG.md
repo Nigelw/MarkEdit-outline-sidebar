@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.3 (2026-12-14)
+
+### Fixed
+
+- New windows now use the sidebar position and highlight mode you last chose, without restarting MarkEdit.
+
 ## 1.3.2 (2026-08-07)
 
 ### Improved
