@@ -54,7 +54,7 @@ For a release to be installable from the official registry, **all of these must 
 2. `dist/markedit-outline-sidebar.js` is freshly rebuilt from that version.
 3. The `vX.Y.Z` tag contains that exact committed bundle, available at `raw.githubusercontent.com`.
 
-The repo must stay **public** for unauthenticated raw-file fetches to work. Submit a published release separately with the **`submit-registry` skill** (`.agents/skills/submit-registry/SKILL.md`); it reviews the registry JSON and PR body before opening a draft PR.
+The repo must stay **public** for unauthenticated raw-file fetches to work. Submit a published release separately with the **`submit-registry` skill**, a global skill at `~/.agents/skills/submit-registry/SKILL.md` (not in this repo); it reviews the registry JSON and PR body before opening a draft PR.
 
 ## License
 
