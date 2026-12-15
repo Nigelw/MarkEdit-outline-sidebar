@@ -1,13 +1,14 @@
 import { MarkEdit } from 'markedit-api';
 import { SETTINGS_NAMESPACE } from './constants';
-import { loadSettings } from './settings';
+import { mergeSettingsFile } from './settings';
 import { readSettings, writeSettings } from './settingsFile';
 import type { OutlineSettings, Position } from './settings';
 import type { OutlineSidebar } from './sidebar';
 
 /**
  * Change which edge the sidebar is docked to by editing `settings.json`, then
- * refresh the runtime settings and apply the validated value immediately.
+ * apply the validated value to this window immediately. Windows opened later
+ * read the file at startup (see `main.ts`).
  */
 export async function setSidebarPosition(
   position: Position,
@@ -46,14 +47,6 @@ export async function setSidebarPosition(
     return;
   }
 
-  await reloadMarkEditSettings(parsed);
-  const next = loadSettings();
-  Object.assign(settings, next);
+  mergeSettingsFile(settings, parsed);
   sidebar.applySettings(settings, active);
-}
-
-async function reloadMarkEditSettings(parsed: Record<string, unknown>): Promise<void> {
-  const api = MarkEdit as typeof MarkEdit & { loadSettings?: () => void | Promise<void> };
-  await api.loadSettings?.();
-  (MarkEdit.userSettings as Record<string, unknown>)[SETTINGS_NAMESPACE] = parsed[SETTINGS_NAMESPACE];
 }

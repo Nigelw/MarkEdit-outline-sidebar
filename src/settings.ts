@@ -54,16 +54,35 @@ const VALID_MODIFIERS: KeyModifier[] = ['Shift', 'Control', 'Command', 'Option']
  *
  * The `extension.` prefix is required by MarkEdit's settings schema, which only
  * allows extension settings under keys matching `^extension\.`.
+ *
+ * `MarkEdit.userSettings` is the copy of `settings.json` MarkEdit read when the
+ * app launched; every window gets that same copy. Use `mergeSettingsFile` with
+ * the file's current contents to pick up changes made since launch.
  */
 export function loadSettings(): OutlineSettings {
-  let raw: Record<string, unknown> = {};
   try {
-    const value = MarkEdit.userSettings?.[SETTINGS_NAMESPACE];
-    if (value && typeof value === 'object') {
-      raw = value as Record<string, unknown>;
-    }
+    return parseSettings(MarkEdit.userSettings);
   } catch {
     // userSettings may be unavailable; use defaults.
+    return parseSettings(undefined);
+  }
+}
+
+/**
+ * Update `settings` in place from a parsed `settings.json`, so every holder of
+ * the object (menu state, sidebar) sees the change. The shortcut is left alone:
+ * it was bound when the menu was installed and can't be rebound afterwards.
+ */
+export function mergeSettingsFile(settings: OutlineSettings, file: Record<string, unknown>): void {
+  const { shortcut: _shortcut, ...rest } = parseSettings(file);
+  Object.assign(settings, rest);
+}
+
+function parseSettings(root: Record<string, unknown> | undefined): OutlineSettings {
+  let raw: Record<string, unknown> = {};
+  const value = root?.[SETTINGS_NAMESPACE];
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    raw = value as Record<string, unknown>;
   }
 
   const shortcut = (() => {

@@ -1,7 +1,8 @@
 import { MarkEdit } from 'markedit-api';
 import { EditorView } from '@codemirror/view';
 
-import { loadSettings } from './src/settings';
+import { loadSettings, mergeSettingsFile } from './src/settings';
+import { readSettings } from './src/settingsFile';
 import { OutlineSidebar } from './src/sidebar';
 import { installMenu } from './src/menu';
 
@@ -9,6 +10,43 @@ const settings = loadSettings();
 const sidebar = new OutlineSidebar(settings);
 
 installMenu(settings, sidebar);
+
+// MarkEdit.userSettings holds settings.json as it was when the app launched, and
+// MarkEdit loads each window's editor (and this script) ahead of time, before
+// the window opens. So read the file itself: once before the sidebar is first
+// shown, and again whenever the window gains focus. Focus covers a new window
+// opened after a change, a change made in another window, and a hand edit.
+// If the file can't be read or parsed, keep the current values.
+let settingsSyncGeneration = 0;
+async function syncSettingsFromFile(): Promise<void> {
+  const generation = ++settingsSyncGeneration;
+  let file: Record<string, unknown> | undefined;
+  try {
+    file = await readSettings();
+  } catch {
+    return;
+  }
+  // A newer read started while this one was pending; let it win.
+  if (file === undefined || generation !== settingsSyncGeneration) {
+    return;
+  }
+
+  const { position, highlightMode } = settings;
+  mergeSettingsFile(settings, file);
+  if (settings.position !== position || settings.highlightMode !== highlightMode) {
+    sidebar.applySettings(settings, position);
+  }
+}
+
+window.addEventListener('focus', () => void syncSettingsFromFile());
+
+// Don't hold up the first mount for more than a second if the read stalls; a
+// late result is still applied to the mounted sidebar.
+const SETTINGS_FILE_TIMEOUT_MS = 1000;
+const initialSettingsSync = Promise.race([
+  syncSettingsFromFile(),
+  new Promise<void>((resolve) => setTimeout(resolve, SETTINGS_FILE_TIMEOUT_MS)),
+]);
 
 // Keep the outline in sync with the document. Rebuilding the table of contents
 // requires a syntax-tree walk, so it is debounced on edits. Cursor moves only
@@ -53,10 +91,12 @@ function start(editor: EditorView): void {
   }
 
   started = true;
-  sidebar.mount();
-  if (sidebar.shouldStartOpen()) {
-    sidebar.open();
-  }
+  void initialSettingsSync.then(() => {
+    sidebar.mount();
+    if (sidebar.shouldStartOpen()) {
+      sidebar.open();
+    }
+  });
 }
 
 MarkEdit.onEditorReady((editor) => start(editor));
