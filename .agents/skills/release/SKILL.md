@@ -12,13 +12,13 @@ The release tag must contain the freshly built bundle so a later registry submis
 an immutable raw-GitHub URL:
 
 1. `package.json` `version` = the new version recorded in the registry entry.
-2. `dist/markedit-outline.js` is freshly rebuilt from that version.
-3. The `v<version>` tag contains that exact `dist/markedit-outline.js` file.
+2. `dist/markedit-outline-sidebar.js` is freshly rebuilt from that version.
+3. The `v<version>` tag contains that exact `dist/markedit-outline-sidebar.js` file.
 If the bundle and tag drift, a later registry submission will be rejected. The steps below keep
 them in lockstep.
 
-`dist/markedit-outline.js` is a committed release artifact. It must be committed before tagging
-so `https://raw.githubusercontent.com/Nigelw/MarkEdit-outline-sidebar/v<version>/dist/markedit-outline.js`
+`dist/markedit-outline-sidebar.js` is a committed release artifact. It must be committed before tagging
+so `https://raw.githubusercontent.com/Nigelw/MarkEdit-outline-sidebar/v<version>/dist/markedit-outline-sidebar.js`
 is immutable and usable by the registry.
 
 ## Before starting
@@ -73,15 +73,15 @@ is immutable and usable by the registry.
 
 3. **Typecheck**: `npm run typecheck`. Fix or report any errors before continuing.
 
-4. **Build**: `npm run build`. This writes `dist/markedit-outline.js` and deploys a copy into the
+4. **Build**: `npm run build`. This writes `dist/markedit-outline-sidebar.js` and deploys a copy into the
    local MarkEdit scripts folder.
 
 5. **Verify the bundle was built**:
-   `test -s dist/markedit-outline.js` must succeed. If it doesn't, stop and investigate rather
+   `test -s dist/markedit-outline-sidebar.js` must succeed. If it doesn't, stop and investigate rather
    than tagging a missing or empty release artifact.
 
 6. **Commit** the release files:
-   `git add package.json CHANGELOG.md dist/markedit-outline.js` then commit as `Release v<version>`.
+   `git add package.json CHANGELOG.md dist/markedit-outline-sidebar.js` then commit as `Release v<version>`.
    Include any other intended changes for this release in the same or prior commits — the tag must
    sit on top of everything the release contains. The tag must include the bundle so a later
    registry submission can use an immutable raw-GitHub URL for it.

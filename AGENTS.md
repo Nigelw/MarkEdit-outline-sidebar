@@ -13,7 +13,9 @@ npm run typecheck   # tsc --noEmit
 
 The build ([`vite.config.mts`](vite.config.mts)) uses [`markedit-vite`](https://github.com/MarkEdit-app/MarkEdit-vite), which externalizes `markedit-api` and the `@codemirror/*` / `@lezer/*` modules so they resolve to MarkEdit's own live instances at runtime, emits a single CommonJS file into `dist/`, and copies it into `~/Library/Containers/app.cyan.markedit/Data/Documents/scripts/`.
 
-`dist/markedit-outline.js` is committed with every release. This gives the official extension registry an immutable, tag-pinned raw-GitHub URL to hash and install. MarkEdit's Extension Manager handles installed users' updates from that registry.
+`dist/markedit-outline-sidebar.js` is committed with every release. This gives the official extension registry an immutable, tag-pinned raw-GitHub URL to hash and install. MarkEdit's Extension Manager handles installed users' updates from that registry.
+
+The bundle's filename comes from `package.json` `name` (Vite lib mode), and it matches `markeditRegistry.id`. Extension Manager installs the registry bundle as `<id>.js` in the scripts folder, so `npm run build` overwrites that installed copy instead of loading a second one beside it. Keep `name` and `markeditRegistry.id` equal. Releases up to v1.3.2 shipped the bundle as `dist/markedit-outline.js`; those tags and their registry URLs are unchanged.
 
 ## How it works
 
@@ -43,12 +45,12 @@ src/styles.ts        Panel CSS (theme-driven via CSS variables)
 
 ## Releases
 
-Releases are cut with the **`release` skill** (`.agents/skills/release/SKILL.md`) — run `/release` (or ask Claude Code to "cut a release"). It bumps the version, updates the `CHANGELOG.md`, rebuilds, commits the freshly built `dist/markedit-outline.js`, tags `vX.Y.Z`, pushes, and publishes a GitHub release. It does not submit to the registry.
+Releases are cut with the **`release` skill** (`.agents/skills/release/SKILL.md`) — run `/release` (or ask Claude Code to "cut a release"). It bumps the version, updates the `CHANGELOG.md`, rebuilds, commits the freshly built `dist/markedit-outline-sidebar.js`, tags `vX.Y.Z`, pushes, and publishes a GitHub release. It does not submit to the registry.
 
 For a release to be installable from the official registry, **all of these must agree**:
 
 1. `package.json` `version` = the new version recorded in the registry entry.
-2. `dist/markedit-outline.js` is freshly rebuilt from that version.
+2. `dist/markedit-outline-sidebar.js` is freshly rebuilt from that version.
 3. The `vX.Y.Z` tag contains that exact committed bundle, available at `raw.githubusercontent.com`.
 
 The repo must stay **public** for unauthenticated raw-file fetches to work. Submit a published release separately with the **`submit-registry` skill** (`.agents/skills/submit-registry/SKILL.md`); it reviews the registry JSON and PR body before opening a draft PR.
