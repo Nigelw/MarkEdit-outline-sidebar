@@ -2,30 +2,59 @@ import { MarkEdit } from 'markedit-api';
 import { TOGGLE_ACTION_TITLE } from './constants';
 import { readSettings, writeSettings } from './settingsFile';
 
-/**
- * Adds / removes a native macOS toolbar item, by editing MarkEdit's
- * `settings.json`. MarkEdit (1.24+) reads `editor.customToolbarItems` and, for
- * each entry with an `actionName`, creates a real NSToolbarItem whose click
- * performs the main-menu command with that title. Our "Toggle Outline Sidebar"
- * menu command is that target, so the toolbar button toggles the sidebar.
- *
- * The extension can't place the item into the toolbar itself — after a restart
- * the user drags it in via View → Customize Toolbar.
- */
-
 const TOOLBAR_KEY = 'editor.customToolbarItems';
+const TOOLBAR_TITLE = 'Outline';
+const TOOLBAR_ICON = 'list.bullet.rectangle.portrait';
 
-interface ToolbarItem {
+interface LegacyToolbarItem {
   title: string;
   icon: string;
-  actionName?: string;
-  menuName?: string;
+  actionName: string;
 }
 
-function toolbarItemFor(): ToolbarItem {
+// The pinned API declarations predate MarkEdit 1.38. The host provides this
+// method at runtime, so keep it optional for older versions.
+interface NativeToolbarButton {
+  id: string;
+  type: 'button';
+  title: string;
+  icon: string;
+  initialPlacement: 'toolbar';
+  action: () => void;
+}
+
+const toolbarAPI = MarkEdit as typeof MarkEdit & {
+  addToolbarItem?: (item: NativeToolbarButton) => void;
+};
+
+export const supportsNativeToolbar = typeof toolbarAPI.addToolbarItem === 'function';
+
+export function installToolbar(toggle: () => void): void {
+  if (typeof toolbarAPI.addToolbarItem !== 'function') {
+    return;
+  }
+
+  // MarkEdit reads legacy toolbar entries at launch too. Keep the existing
+  // button and its saved placement when a user already configured one.
+  const existing = MarkEdit.userSettings[TOOLBAR_KEY];
+  if (Array.isArray(existing) && existing.some(isOurItem)) {
+    return;
+  }
+
+  toolbarAPI.addToolbarItem({
+    id: 'markedit-outline-sidebar.toggle',
+    type: 'button',
+    title: TOOLBAR_TITLE,
+    icon: TOOLBAR_ICON,
+    initialPlacement: 'toolbar',
+    action: toggle,
+  });
+}
+
+function toolbarItemFor(): LegacyToolbarItem {
   return {
-    title: 'Outline',
-    icon: 'list.bullet.rectangle.portrait',
+    title: TOOLBAR_TITLE,
+    icon: TOOLBAR_ICON,
     actionName: TOGGLE_ACTION_TITLE,
   };
 }
@@ -38,7 +67,7 @@ function isOurItem(value: unknown): boolean {
   );
 }
 
-async function unparseableAlert(item: ToolbarItem): Promise<void> {
+async function unparseableAlert(item: LegacyToolbarItem): Promise<void> {
   await MarkEdit.showAlert({
     title: "Couldn't update settings.json automatically",
     message:

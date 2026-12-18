@@ -1,6 +1,6 @@
 import { MarkEdit } from 'markedit-api';
 import { TOGGLE_ACTION_TITLE, REPO_URL, CHANGELOG_URL } from './constants';
-import { addToolbarItem, removeToolbarItem } from './toolbar';
+import { addToolbarItem, removeToolbarItem, supportsNativeToolbar } from './toolbar';
 import { setSidebarPosition } from './position';
 import { setHighlightMode } from './highlight';
 import type { OutlineSidebar } from './sidebar';
@@ -10,9 +10,9 @@ import type { OutlineSettings } from './settings';
  * Add an "Outline Sidebar" submenu under Extensions.
  *
  * The "Toggle Outline Sidebar" command is also the binding target for the
- * native toolbar button: MarkEdit matches a `editor.customToolbarItems` entry
+ * settings-based toolbar button: MarkEdit matches an `editor.customToolbarItems` entry
  * to this command by its title (see `toolbar.ts`). The submenu also offers to
- * write / remove that settings.json entry for you.
+ * write or remove that entry on versions without the toolbar API.
  */
 export function installMenu(settings: OutlineSettings, sidebar: OutlineSidebar): void {
   MarkEdit.addMainMenuItem({
@@ -48,15 +48,17 @@ export function installMenu(settings: OutlineSettings, sidebar: OutlineSidebar):
         action: () => void setHighlightMode('insertionPoint', sidebar),
         state: () => ({ isSelected: settings.highlightMode === 'insertionPoint' }),
       },
-      { separator: true },
-      {
-        title: 'Add Toolbar Button to settings.json',
-        action: () => void addToolbarItem(),
-      },
-      {
-        title: 'Remove Toolbar Button',
-        action: () => void removeToolbarItem(),
-      },
+      ...(supportsNativeToolbar ? [] : [
+        { separator: true },
+        {
+          title: 'Add Toolbar Button to settings.json',
+          action: () => void addToolbarItem(),
+        },
+        {
+          title: 'Remove Toolbar Button',
+          action: () => void removeToolbarItem(),
+        },
+      ]),
       { separator: true },
       {
         title: 'Visit GitHub Project',

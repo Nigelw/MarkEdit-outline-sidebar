@@ -39,9 +39,11 @@ The extension exposes the toggle three ways:
 2. **Menu command** — *Extensions → Outline Sidebar → Toggle Outline Sidebar*.
 3. **Native toolbar button** — a real macOS toolbar item (see below).
 
-### Adding the toolbar button
+### Toolbar setup
 
-**The easy way:**
+On **MarkEdit 1.38 and later**, the extension adds **Outline** to the toolbar automatically the first time it registers the button. Use **View → Customize Toolbar…** to move or hide it. If you previously configured the button in `settings.json`, MarkEdit continues to use that entry with its existing icon and placement.
+
+**Earlier versions** use the settings-based setup:
 
 1. Go to Extensions → Outline Sidebar → **Add Toolbar Button to settings.json…**. This updates your `settings.json` (leaving any existing items intact).
 2. **Restart MarkEdit.**

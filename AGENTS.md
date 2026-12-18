@@ -22,7 +22,7 @@ The bundle's filename comes from `package.json` `name` (Vite lib mode), and it m
 - **Headings** are read by walking CodeMirror's Lezer syntax tree for `ATXHeading{1..6}` / `SetextHeading{1..2}` nodes — the same approach MarkEdit uses internally — so `#` characters inside fenced code blocks are correctly ignored.
 - **Navigation** dispatches a caret move + `EditorView.scrollIntoView` on the shared editor instance. Preview scrolling is best-effort and fully decoupled: it locates headings inside the preview's `.markdown-body`, so if the preview extension isn't installed (or its markup changes), editor navigation still works.
 - **Making room:** in edit / side-by-side modes the editor and preview live in a CSS grid on `<body>`, so the panel constrains the body width; in pure preview mode the preview pane is an absolutely-positioned overlay, so the panel instead sets MarkEdit-preview's `--markedit-content-inset` variable. Both are reverted on close.
-- **The toolbar button** is not injected by the extension (the API can't touch the native toolbar directly). Instead the extension writes an `editor.customToolbarItems` entry into `settings.json`; MarkEdit turns that into a native `NSToolbarItem` whose click looks up our menu command by title (`NSApp.mainMenu.firstActionNamed`) and performs it. This is the same mechanism used by [markedit-direct-preview](https://github.com/Squarelight-ai/markedit-direct-preview).
+- **The toolbar button** is registered synchronously with `MarkEdit.addToolbarItem` on MarkEdit 1.38+, with automatic initial placement. If the app loaded an existing Outline entry in `editor.customToolbarItems`, that entry keeps its icon and placement and invokes the menu command by title. On older versions, the Extensions menu offers to write or remove that entry in `settings.json`.
 - **Settings** come from `settings.json`. MarkEdit reads that file once at launch and hands every window the same copy as `MarkEdit.userSettings`, so changes made later (from our menu or by hand) aren't in it. MarkEdit also loads the next window's editor (and our script) ahead of time with no window attached (`EditorPreloader`), so reading the file only at startup can still give a new window a stale value. The extension therefore reads the file itself before the sidebar first mounts (waiting at most a second) and again on every window `focus` event, applying any change to position or highlight mode live. The keyboard shortcut still comes from `userSettings`, since it's bound when the menu is installed.
 - **Updates** are centrally managed by MarkEdit's Extension Manager. This extension does not fetch releases, write its own script file, or expose update settings.
 
@@ -35,7 +35,7 @@ src/toc.ts           Extract headings from the syntax tree
 src/navigation.ts    Scroll the editor (and preview) to a heading
 src/sidebar.ts       The sidebar UI: build, render, theme, open/close
 src/menu.ts          Extensions-menu commands + keyboard shortcut
-src/toolbar.ts       Add / remove the native toolbar item via settings.json
+src/toolbar.ts       Register the native toolbar button and manage legacy settings entries
 src/position.ts      Change the docked side live + persist it via settings.json
 src/highlight.ts     Switch the highlight mode (scroll / caret) live + persist it
 src/settingsFile.ts  Read / write settings.json (shared)

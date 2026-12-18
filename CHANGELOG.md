@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.4 (2026-12-18)
+
+### Improved
+
+- On MarkEdit 1.38 and later, the Outline button appears in the toolbar automatically. If you already configured it, your existing icon and placement are preserved.
+
 ## 1.3.3 (2026-12-14)
 
 ### Fixed

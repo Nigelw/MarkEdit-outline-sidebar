@@ -5,11 +5,13 @@ import { loadSettings, mergeSettingsFile } from './src/settings';
 import { readSettings } from './src/settingsFile';
 import { OutlineSidebar } from './src/sidebar';
 import { installMenu } from './src/menu';
+import { installToolbar } from './src/toolbar';
 
 const settings = loadSettings();
 const sidebar = new OutlineSidebar(settings);
 
 installMenu(settings, sidebar);
+installToolbar(() => sidebar.toggle());
 
 // MarkEdit.userSettings holds settings.json as it was when the app launched, and
 // MarkEdit loads each window's editor (and this script) ahead of time, before
